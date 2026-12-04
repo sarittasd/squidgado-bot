@@ -229,7 +229,7 @@ def main():
     app.add_handler(CommandHandler("expulsar", cmd_expulsar))
     app.add_handler(CommandHandler("fijar", cmd_fijar))
     app.add_handler(CommandHandler("quitaradvertencia", cmd_quitar_advertencia))
-app.add_handler(CommandHandler("comandos", cmd_comandos))
+    app.add_handler(CommandHandler("comandos", cmd_comandos))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, watch))
     app.run_polling()
 
