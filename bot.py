@@ -76,7 +76,7 @@ from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, Messa
 
 TOKEN = "8841703241:AAFog3IQUzPKh51ZaJw8p5kWGL-Bb7XsByY"
 BOT_USERNAME = "squidgado_bot"
-BAD_DOMAINS = ("bit.ly", "tinyurl.com", "free-nitro", "claim-reward", "crypto-giveaway", "pornhub.com", "xvideos.com", "xnxx.com")
+BAD_DOMAINS = ("bit.ly", "tinyurl.com", "t.me/joinchat", "free-nitro", "claim-reward", "crypto-giveaway", "pornhub.com", "xvideos.com", "xnxx.com", "onlyfans.com")
 
 msgs = defaultdict(lambda: deque(maxlen=20))
 warns = defaultdict(int)
@@ -93,7 +93,12 @@ def bad_link(text: str) -> bool:
     t = text.lower()
     if any(d in t for d in BAD_DOMAINS):
         return True
-    return bool(re.search(r"https?://[^\s]+", t) and re.search(r"(gratis|premio|regalo|cripto|bonus|xxx|nsfw|onlyfans)", t))
+    if re.search(r"https?://[^\s]+", t) and re.search(
+        r"(gratis|premio|regalo|cripto|bonus|xxx|nsfw|onlyfans|promocion|promo|gana)",
+        t,
+    ):
+        return True
+    return False
 
 async def new_member(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat = update.effective_chat
@@ -179,7 +184,7 @@ async def watch(update: Update, context: ContextTypes.DEFAULT_TYPE):
     now = time.time()
     q = msgs[(chat.id, u.id)]
     q.append(now)
-    if len([x for x in q if now - x <= 6]) >= 5:
+    if len([x for x in q if now - x <= 6]) >= 4:
         q.clear()
         await context.bot.restrict_chat_member(chat.id, u.id, ChatPermissions(can_send_messages=False), until_date=int(now) + 600)
         await msg.reply_text(f"Baja el ritmo, {u.first_name}. Flood detectado: 10 minutos callado.")
