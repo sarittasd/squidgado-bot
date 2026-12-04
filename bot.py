@@ -149,6 +149,32 @@ async def cmd_advertir(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     t = update.message.reply_to_message.from_user
     await warn_user(update, context, t.id, t.first_name, " ".join(context.args) or "incumplir normas")
+    async def cmd_quitar_advertencia(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or not update.message.reply_to_message or not await is_admin(update, context, update.effective_user.id):
+        return
+    cid = update.effective_chat.id
+    t = update.message.reply_to_message.from_user
+    actual = warns[(cid, t.id)]
+    if actual > 0:
+        warns[(cid, t.id)] = actual - 1
+        await update.message.reply_text(f"Se ha quitado 1 advertencia a {t.first_name}. Ahora tiene {warns[(cid, t.id)]}/3.")
+    else:
+        await update.message.reply_text(f"{t.first_name} no tiene advertencias.")
+
+async def cmd_comandos(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message:
+        return
+    texto = (
+        "Comandos disponibles:\n"
+        "/start - Registro y normas en privado\n"
+        "/advertir [motivo] - Dar advertencia (respondiendo a un mensaje)\n"
+        "/quitaradvertencia - Quitar 1 advertencia (respondiendo a un mensaje)\n"
+        "/silenciar [minutos] - Silenciar usuario (respondiendo a un mensaje)\n"
+        "/expulsar - Expulsar usuario (respondiendo a un mensaje)\n"
+        "/fijar - Fijar mensaje (respondiendo a un mensaje)\n"
+        "/comandos - Ver esta lista"
+    )
+    await update.message.reply_text(texto)
 
 async def cmd_silenciar(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not update.message.reply_to_message or not await is_admin(update, context, update.effective_user.id):
@@ -203,6 +229,8 @@ def main():
     app.add_handler(CommandHandler("fijar", cmd_fijar))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, watch))
     app.run_polling()
+    app.add_handler(CommandHandler("quitaradvertencia", cmd_quitar_advertencia))
+app.add_handler(CommandHandler("comandos", cmd_comandos))
 
 if __name__ == "__main__":
     main()
