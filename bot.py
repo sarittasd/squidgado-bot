@@ -151,6 +151,7 @@ async def cmd_advertir(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await warn_user(update, context, t.id, t.first_name, " ".join(context.args) or "incumplir normas")
     
     async def cmd_quitar_advertencia(update: Update, context: ContextTypes.DEFAULT_TYPE):
+  
     if not update.message or not update.message.reply_to_message or not await is_admin(update, context, update.effective_user.id):
         return
     cid = update.effective_chat.id
