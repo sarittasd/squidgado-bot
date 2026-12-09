@@ -26,6 +26,8 @@ from telegram.ext import (
     filters,
 )
 
+from telegram.error import TelegramError
+
 TOKEN = "8841703241:AAFog3IQUzPKh51ZaJw8p5kWGL-Bb7XsByY"
 BOT_USERNAME = "squidgado_bot"
 
@@ -49,7 +51,34 @@ DOMINIOS_SOSPECHOSOS = (
 historial_mensajes = defaultdict(lambda: deque(maxlen=20))
 advertencias = defaultdict(int)
 usuarios_conocidos = set()
+TEXTO_TARJETA = (
+    "🎫 INVITACIÓN CONFIRMADA. JUGADOR. 🎫\n\n"
+    "Has superado la primera fase. Esta tarjeta que recibes es tu salvoconducto y tu única prueba de acceso a Squid Game +18.\n\n"
+    "Consérvala. Te abrirá las puertas a un mundo de diversión, juegos y libertad de expresión donde el Líder (yo) dicta las normas.\n\n"
+    "⚠ ADVERTENCIA: Si pierdes la tarjeta o revelas información confidencial de tu acceso a personas no autorizadas, serás eliminado inmediatamente de la sala.\n\n"
+    "🥃 Tu juego está a punto de comenzar. Prepárate."
+)
 
+
+async def enviar_tarjeta_bienvenida(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not update.message or not update.message.new_chat_members:
+        return
+    for miembro in update.message.new_chat_members:
+        if miembro.is_bot:
+            continue
+        try:
+            with open("1795510985814.jpg", "rb") as foto:
+                await context.bot.send_photo(
+                    chat_id=miembro.id,
+                    photo=foto,
+                    caption=TEXTO_TARJETA,
+                )
+        except TelegramError:
+            await update.message.reply_text(
+                f"{miembro.mention_html()}, abre el chat privado conmigo para que pueda enviarte tu tarjeta de acceso.",
+                parse_mode="HTML",
+)
+                
 
 async def es_admin(update: Update, context: ContextTypes.DEFAULT_TYPE, user_id: int) -> bool:
     chat = update.effective_chat
@@ -231,6 +260,7 @@ def main():
     app.add_handler(CommandHandler("quitaradvertencia", cmd_quitar_advertencia))
     app.add_handler(CommandHandler("comandos", cmd_comandos))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, watch))
+    app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, enviar_tarjeta_bienvenida))
     app.run_polling()
 
 if __name__ == "__main__":
