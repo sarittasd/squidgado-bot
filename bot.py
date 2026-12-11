@@ -248,6 +248,57 @@ async def watch(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if any(k in text.lower() for k in (f"@{BOT_USERNAME.lower()}", "encargado", "reglas")):
         await msg.reply_text("Yo vigilo el orden y aplico las normas. Para juegos o música busca otro; aquí se respeta el turno.")
 
+async def dessilenciar(update, context):
+    chat = update.effective_chat
+    mensaje = update.effective_message
+
+    if not chat or not mensaje:
+        return
+
+    objetivo_id = None
+    objetivo_nombre = None
+
+    if mensaje.reply_to_message and mensaje.reply_to_message.from_user:
+        objetivo_id = mensaje.reply_to_message.from_user.id
+        objetivo_nombre = mensaje.reply_to_message.from_user.first_name or str(objetivo_id)
+    elif context.args:
+        try:
+            objetivo_id = int(context.args[0])
+            objetivo_nombre = str(objetivo_id)
+        except ValueError:
+            await mensaje.reply_text("Indica un ID numérico válido o responde al mensaje del usuario.")
+            return
+    else:
+        await mensaje.reply_text("Responde al mensaje del usuario o escribe /dessilenciar <ID>.")
+        return
+
+    permisos_activos = ChatPermissions(
+        can_send_messages=True,
+        can_send_audios=True,
+        can_send_documents=True,
+        can_send_photos=True,
+        can_send_videos=True,
+        can_send_video_notes=True,
+        can_send_voice_notes=True,
+        can_send_polls=True,
+        can_send_other_messages=True,
+        can_add_web_page_previews=True,
+        can_change_info=False,
+        can_invite_users=True,
+        can_pin_messages=False,
+        can_manage_topics=False,
+    )
+
+    try:
+        await context.bot.restrict_chat_member(
+            chat_id=chat.id,
+            user_id=objetivo_id,
+            permissions=permisos_activos,
+        )
+        await mensaje.reply_text(f"Usuario {objetivo_nombre} dessilenciado.")
+    except Exception as e:
+        await mensaje.reply_text(f"No se pudo dessilenciar: {e}")
+
 def main():
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, new_member))
@@ -261,6 +312,7 @@ def main():
     app.add_handler(CommandHandler("comandos", cmd_comandos))
     app.add_handler(MessageHandler(filters.ALL & ~filters.COMMAND, watch))
     app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, enviar_tarjeta_bienvenida))
+    app.add_handler(CommandHandler("dessilenciar", dessilenciar))
     app.run_polling()
 
 if __name__ == "__main__":
