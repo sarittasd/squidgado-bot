@@ -240,7 +240,7 @@ async def watch(update: Update, context: ContextTypes.DEFAULT_TYPE):
     now = time.time()
     q = msgs[(chat.id, u.id)]
     q.append(now)
-    if len([x for x in q if now - x <= 6]) >= 4:
+    if len([x for x in q if now - x <= 6]) >= 7:
         q.clear()
         await context.bot.restrict_chat_member(chat.id, u.id, ChatPermissions(can_send_messages=False), until_date=int(now) + 600)
         await msg.reply_text(f"Baja el ritmo, {u.first_name}. Flood detectado: 10 minutos callado.")
