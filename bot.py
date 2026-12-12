@@ -313,7 +313,6 @@ async def cmd_ajustes(update, context):
         reply_markup=teclado,
     )
 
-
 async def boton_ajustes(update, context):
     query = update.callback_query
     if not query:
@@ -334,7 +333,7 @@ async def boton_ajustes(update, context):
             "• /fijar - Fijar un mensaje\n"
             "• /ajustes - Abrir menú de ajustes"
         )
-        await query.edit_message_text(texto_comandos)
+    await query.edit_message_text(texto_comandos)
 
 def main():
     app = ApplicationBuilder().token(TOKEN).build()
