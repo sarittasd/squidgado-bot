@@ -299,6 +299,43 @@ async def dessilenciar(update, context):
     except Exception as e:
         await mensaje.reply_text(f"No se pudo dessilenciar: {e}")
 
+async def cmd_ajustes(update, context):
+    mensaje = update.effective_message
+    if not mensaje:
+        return
+
+    teclado = InlineKeyboardMarkup([
+        [InlineKeyboardButton("Comandos", callback_data="ver_comandos")]
+    ])
+
+    await mensaje.reply_text(
+        "Ajustes del bot. Pulsa el botón para ver los comandos:",
+        reply_markup=teclado,
+    )
+
+
+async def boton_ajustes(update, context):
+    query = update.callback_query
+    if not query:
+        return
+
+    await query.answer()
+
+    if query.data == "ver_comandos":
+        texto_comandos = (
+            "Comandos disponibles:\n"
+            "• /start - Iniciar el bot\n"
+            "• /comandos - Ver lista de comandos\n"
+            "• /advertir o /warn - Advertir a un usuario\n"
+            "• /quitaradvertencia o /unwarn - Quitar advertencia\n"
+            "• /silenciar o /mute - Silenciar a un usuario\n"
+            "• /dessilenciar o /unmute - Dessilenciar a un usuario\n"
+            "• /expulsar o /ban - Expulsar a un usuario\n"
+            "• /fijar - Fijar un mensaje\n"
+            "• /ajustes - Abrir menú de ajustes"
+        )
+        await query.edit_message_text(texto_comandos)
+
 def main():
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, new_member))
@@ -318,6 +355,8 @@ def main():
     app.add_handler(MessageHandler(filters.StatusUpdate.NEW_CHAT_MEMBERS, enviar_tarjeta_bienvenida))
     app.add_handler(CommandHandler("dessilenciar", dessilenciar))
     app.add_handler(CommandHandler("unmute", dessilenciar))
+    app.add_handler(CommandHandler("ajustes", cmd_ajustes))
+    app.add_handler(CallbackQueryHandler(boton_ajustes, pattern="^ver_comandos$"))
     app.run_polling()
 
 if __name__ == "__main__":
