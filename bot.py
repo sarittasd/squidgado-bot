@@ -1,3 +1,5 @@
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import CallbackQueryHandler
 import os, threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 
